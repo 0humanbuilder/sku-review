@@ -10,15 +10,17 @@ def inventory(path, key):
     counts = Counter()
     blanks = []
     with path.open(encoding="utf-8-sig", newline="") as f:
-        head = f.read(8192)
+        head = f.readline()
         f.seek(0)
-        dialect = csv.Sniffer().sniff(head.splitlines()[0], delimiters=",;\t") if head else "excel"
+        dialect = "excel" if next(csv.reader([head]), []) == [key] or not head else csv.Sniffer().sniff(head, delimiters=",;\t")
         rows = csv.reader(f, dialect, strict=True)
         headers = next(rows, [])
         if headers.count(key) != 1:
             raise ValueError(f"{path.name}: expected one {key!r} column")
         index = headers.index(key)
         for number, row in enumerate(rows, 2):
+            if not row and len(headers) == 1:
+                row = [""]
             if len(row) != len(headers):
                 raise ValueError(f"{path.name}: inconsistent field count at record {number}")
             sku = row[index].strip()
@@ -29,9 +31,9 @@ def inventory(path, key):
     return counts, blanks
 
 
-def compare(before, after, key="SKU"):
+def compare(before, after, key="SKU", after_key=None):
     a, left = inventory(before, key)
-    b, right = inventory(after, key)
+    b, right = inventory(after, after_key or key)
     return {
         "added": sorted(b.keys() - a.keys()),
         "missing": sorted(a.keys() - b.keys()),
@@ -47,9 +49,10 @@ if __name__ == "__main__":
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     parser.add_argument("--key", default="SKU")
+    parser.add_argument("--after-key", help="Override the identifier header in the second export")
     args = parser.parse_args()
     try:
-        report = compare(args.before, args.after, args.key)
+        report = compare(args.before, args.after, args.key, args.after_key)
     except (OSError, ValueError, csv.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(report, indent=2, ensure_ascii=False))

@@ -20,3 +20,13 @@ class CatalogTest(unittest.TestCase):
                 file.write_text(text, encoding="utf-8")
                 with self.assertRaises(ValueError):
                     compare(file, file)
+
+    def test_single_column_with_blank_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            a, b = [Path(directory) / name for name in ("store.csv", "supplier.csv")]
+            a.write_text('SKU\n001\n\n""\n002\n', encoding="utf-8")
+            b.write_text('Part;Title\n001;Hat\n003;Coat\n', encoding="utf-8")
+            report = compare(a, b, after_key="Part")
+            self.assertEqual(report["blank_records_before"], [3, 4])
+            self.assertEqual(report["missing"], ["002"])
+            self.assertEqual(report["added"], ["003"])

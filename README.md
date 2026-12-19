@@ -26,7 +26,7 @@ The example switches from a comma-separated store export to a semicolon-separate
 python3 sku_review.py old.csv new.csv --key "Variant SKU" > review.json
 ```
 
-Use UTF-8 files with a single-line header and at least two columns. Both files need the same exact key header. The script infers comma, semicolon or tab separators independently. It trims outer whitespace and preserves case and leading zeros. Record numbers count the header as 1.
+Use UTF-8 files with a single-line header and one or more columns. For a supplier with a different header, add `--after-key "Item Code"`. Empty lines in a single-column file count as blank records. The script infers comma, semicolon or tab separators independently. It trims outer whitespace and preserves case and leading zeros. Record numbers count the header as 1.
 
 Review the output before acting. A repeated SKU may represent intentional warehouse rows. The tool compares identifier coverage only. It does not compare prices, quantities or descriptions.
 
