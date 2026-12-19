@@ -1,0 +1,33 @@
+name: Custom CSV review inquiry
+description: Request a quote for matching inventory exports with different headers or SKU rules.
+title: "[Review] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Use fictional examples only. Leave out real files, personal data, wallet addresses, passwords and customer details.
+        AI-assisted mapping and sample validation starts at US$15. Asking for a quote is free and does not place an order.
+  - type: textarea
+    id: headers
+    attributes:
+      label: What are the two header rows?
+      placeholder: |
+        Store export — Variant SKU,Title
+        Supplier export — Item Code,Product
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: Which records should match?
+      description: Give an invented example and say what the output should show.
+      placeholder: Treat ABC-001 and abc-001 as equal but keep ABC-1 separate. Flag missing IDs.
+    validations:
+      required: true
+  - type: input
+    id: volume
+    attributes:
+      label: Roughly how many rows are in each export?
+      placeholder: 500 and 700
+    validations:
+      required: true
